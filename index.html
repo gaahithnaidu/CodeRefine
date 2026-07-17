@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CodeRefine</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- PAGE 1: SPLASH -->
+  <div id="page-splash" class="page active">
+    <div class="splash-bg">
+      <div class="splash-center">
+        <div class="splash-logo">⟨/⟩</div>
+        <h1 class="splash-title">Code<span>Refine</span></h1>
+        <p class="splash-sub" data-i18n="splash_sub">Clean. Analyze. Improve your code.</p>
+        <button class="btn-start" onclick="showPage('login')" data-i18n="start">▶ Start</button>
+        <div class="lang-switcher">
+          <button onclick="setLang('en')" class="lang-pill active" id="lp-en">🇬🇧 English</button>
+          <button onclick="setLang('te')" class="lang-pill" id="lp-te">🇮🇳 Telugu</button>
+          <button onclick="setLang('zh')" class="lang-pill" id="lp-zh">🇨🇳 Chinese</button>
+          <button onclick="setLang('kn')" class="lang-pill" id="lp-kn">🇮🇳 Kannada</button>
+          <button onclick="setLang('ml')" class="lang-pill" id="lp-ml">🇮🇳 Malayalam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: LOGIN -->
+  <div id="page-login" class="page">
+    <div class="login-bg">
+      <div class="login-box">
+        <div class="login-logo">⟨/⟩ CodeRefine</div>
+        <h2 class="login-title" data-i18n="welcome">Welcome Back</h2>
+        <p class="login-sub" data-i18n="signin">Sign in to continue</p>
+        <div class="form-group">
+          <label data-i18n="username">Username</label>
+          <input type="text" id="input-username" class="form-input" data-i18n-placeholder="username_ph" placeholder="Enter username" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="password">Password</label>
+          <input type="password" id="input-password" class="form-input" data-i18n-placeholder="password_ph" placeholder="Enter password" />
+        </div>
+        <div id="login-error" class="login-error"></div>
+        <button class="btn-login" onclick="doLogin()" data-i18n="login_btn">Login →</button>
+        <p class="login-hint" data-i18n="demo_hint">Demo: any username + password</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: MAIN APP -->
+  <div id="page-app" class="page">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="app-logo">⟨/⟩ CodeRefine</div>
+      <nav class="app-nav">
+        <button class="nav-btn active" onclick="switchTab('editor', this)" data-i18n="editor">Editor</button>
+        <button class="nav-btn" onclick="switchTab('history', this)" data-i18n="history">History</button>
+        <button class="nav-btn" onclick="switchTab('chart', this)" data-i18n="chart">Chart</button>
+      </nav>
+      <div class="app-header-right">
+        <button class="icon-btn" onclick="newChat()" title="New Chat">💬</button>
+        <button class="icon-btn" onclick="toggleSettings()" title="Settings">⚙</button>
+        <div class="profile-pill" onclick="toggleProfile()">
+          <div class="avatar" id="avatar-letter">U</div>
+          <span id="profile-name">User</span>
+          <span class="arrow">▾</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SETTINGS PANEL -->
+    <div id="settings-panel" class="settings-panel hidden">
+      <div class="settings-header">
+        <span data-i18n="settings">Settings</span>
+        <button class="close-btn" onclick="toggleSettings()">✕</button>
+      </div>
+      <ul class="settings-list">
+        <li onclick="newChat()">💬 <span data-i18n="new_chat">New Chat</span></li>
+        <li>
+          🌐 <span data-i18n="language">Language</span>
+          <select class="mini-select" onchange="setLang(this.value)" id="lang-ui-select">
+            <option value="en">English</option>
+            <option value="te">Telugu</option>
+            <option value="zh">Chinese</option>
+            <option value="kn">Kannada</option>
+            <option value="ml">Malayalam</option>
+          </select>
+        </li>
+        <li>
+          🎨 <span data-i18n="theme">Theme</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="theme-toggle" onchange="toggleTheme()" />
+            <span class="slider"></span>
+          </label>
+          <span id="theme-label" data-i18n="dark">Dark</span>
+        </li>
+        <li onclick="switchTab('history', document.querySelectorAll('.nav-btn')[1]); toggleSettings()">📜 <span data-i18n="history">History</span></li>
+        <li onclick="openModal('modal-about')">📄 <span data-i18n="about">About</span></li>
+        <li onclick="openModal('modal-terms')">📋 <span data-i18n="terms">Terms & Conditions</span></li>
+        <li onclick="doLogout()" class="logout-item">🚪 <span data-i18n="logout">Logout</span></li>
+      </ul>
+    </div>
+
+    <!-- PROFILE DROPDOWN -->
+    <div id="profile-dropdown" class="profile-dropdown hidden">
+      <div class="profile-info">
+        <div class="avatar-lg" id="avatar-lg">U</div>
+        <div>
+          <div id="pd-name" style="font-weight:700"></div>
+          <div style="font-size:12px;color:var(--muted)" data-i18n="member">Member</div>
+        </div>
+      </div>
+      <hr class="pd-divider"/>
+      <button class="pd-btn" onclick="newChat()">💬 <span data-i18n="new_chat">New Chat</span></button>
+      <button class="pd-btn" style="margin-top:8px" onclick="doLogout()">🚪 <span data-i18n="logout">Logout</span></button>
+    </div>
+
+    <!-- TAB: EDITOR -->
+    <div id="tab-editor" class="tab-content active">
+      <div class="editor-layout">
+        <div class="editor-panel">
+          <div class="panel-header">
+            <span data-i18n="paste_code">📝 Paste Your Code</span>
+            <select id="lang-select" class="lang-select">
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="python">Python</option>
+              <option value="java">Java</option>
+              <option value="c">C</option>
+              <option value="cpp">C++</option>
+              <option value="csharp">C#</option>
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="php">PHP</option>
+              <option value="ruby">Ruby</option>
+              <option value="swift">Swift</option>
+              <option value="kotlin">Kotlin</option>
+              <option value="sql">SQL</option>
+              <option value="bash">Bash / Shell</option>
+              <option value="r">R</option>
+              <option value="scala">Scala</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <textarea id="input-code" class="code-area" data-i18n-placeholder="paste_ph" placeholder="Paste your code here..."></textarea>
+          <div class="panel-actions">
+            <button class="action-btn refine-btn" onclick="refineCode()" data-i18n="refine">✨ Refine</button>
+            <button class="action-btn clear-btn" onclick="clearInput()" data-i18n="clear">🗑 Clear</button>
+          </div>
+        </div>
+        <div class="editor-divider">⇄</div>
+        <div class="editor-panel">
+          <div class="panel-header">
+            <span data-i18n="refined_code">✅ Refined Code</span>
+            <span id="refine-status" class="refine-status"></span>
+          </div>
+          <textarea id="output-code" class="code-area output-area" data-i18n-placeholder="output_ph" placeholder="Refined code will appear here..." readonly></textarea>
+          <div class="panel-actions">
+            <button class="action-btn copy-btn" onclick="copyOutput()" data-i18n="copy">📋 Copy</button>
+            <button class="action-btn save-btn" onclick="saveToHistory()" data-i18n="save">💾 Save</button>
+            <button class="action-btn clear-btn" onclick="clearOutput()" data-i18n="clear">🗑 Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: HISTORY -->
+    <div id="tab-history" class="tab-content">
+      <div class="container">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+          <h2 class="tab-title" style="margin-bottom:0" data-i18n="history">History</h2>
+          <button class="action-btn clear-btn" onclick="clearHistory()" data-i18n="clear_history">🗑 Clear All</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB: CHART -->
+    <div id="tab-chart" class="tab-content">
+      <div class="container">
+        <h2 class="tab-title" data-i18n="chart">Code Stats</h2>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-label" data-i18n="total_refines">Total Refines</div>
+            <div class="chart-num" id="chart-total">0</div>
+            <div class="chart-bar-wrap"><div class="chart-bar blue" id="bar-total"></div></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-label" data-i18n="lines_processed">Lines Processed</div>
+            <div class="chart-num" id="chart-lines">0</div>
+            <div class="chart-bar-wrap"><div class="chart-bar green" id="bar-lines"></div></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-label" data-i18n="saves">Saves</div>
+            <div class="chart-num" id="chart-saves">0</div>
+            <div class="chart-bar-wrap"><div class="chart-bar red" id="bar-saves"></div></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-label" data-i18n="copies">Copies</div>
+            <div class="chart-num" id="chart-copies">0</div>
+            <div class="chart-bar-wrap"><div class="chart-bar amber" id="bar-copies"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end page-app -->
+
+  <!-- MODAL: ABOUT -->
+  <div id="modal-about" class="modal-overlay" onclick="closeModal('modal-about',event)">
+    <div class="modal">
+      <div class="modal-header">
+        <span data-i18n="about">About CodeRefine</span>
+        <button class="close-btn" onclick="closeModal('modal-about')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="about-logo">⟨/⟩</div>
+        <h3>CodeRefine v2.0</h3>
+        <p data-i18n="about_text">CodeRefine is a lightweight code refinement tool. Paste your code, get instant suggestions, track history, and improve your codebase.</p>
+        <p style="margin-top:12px;color:var(--muted);font-size:13px">Built with HTML, CSS &amp; JavaScript.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TERMS -->
+  <div id="modal-terms" class="modal-overlay" onclick="closeModal('modal-terms',event)">
+    <div class="modal">
+      <div class="modal-header">
+        <span data-i18n="terms">Terms &amp; Conditions</span>
+        <button class="close-btn" onclick="closeModal('modal-terms')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong data-i18n="terms_1_title">1. Usage</strong><br/><span data-i18n="terms_1">This tool is for personal and educational use only.</span></p>
+        <p><strong data-i18n="terms_2_title">2. Data</strong><br/><span data-i18n="terms_2">All code stays in your browser. Nothing is sent to any server.</span></p>
+        <p><strong data-i18n="terms_3_title">3. Liability</strong><br/><span data-i18n="terms_3">We are not responsible for any issues from using the refined output.</span></p>
+        <p><strong data-i18n="terms_4_title">4. Changes</strong><br/><span data-i18n="terms_4">These terms may change at any time without prior notice.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
